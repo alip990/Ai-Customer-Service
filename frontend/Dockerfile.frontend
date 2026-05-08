@@ -6,6 +6,9 @@ WORKDIR /app
 ARG REACT_APP_HAYSTACK_API_URL
 ENV REACT_APP_HAYSTACK_API_URL=$REACT_APP_HAYSTACK_API_URL
 
+# Use Iranian npm mirror
+RUN npm config set registry https://mirror.iranserver.com/npm/
+
 COPY package*.json ./
 RUN npm install
 

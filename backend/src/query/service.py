@@ -91,7 +91,8 @@ def create_query_pipeline(config: QueryConfig) -> Pipeline:
     p.connect("embedding_retriever.documents", "document_joiner.documents")
     p.connect("document_joiner.documents", "prompt_builder.documents")
     p.connect("prompt_builder.prompt", "llm.prompt")
-    p.connect("embedding_retriever.documents", "answer_builder.documents")
+    # FIX: answer_builder gets ALL joined docs (BM25 + embedding), not just embedding docs
+    p.connect("document_joiner.documents", "answer_builder.documents")
     p.connect("llm.replies", "answer_builder.replies")
 
     return p
@@ -123,6 +124,8 @@ class QueryService:
             "answer_builder": {"query": query},
             "prompt_builder": {"query": query}
         }
+        # TODO: Also pass filters to embedding_retriever for hybrid search with document filtering
+        # Currently filters only apply to BM25 retriever, not embedding retriever
 
         logger.info("Running query pipeline...")
 

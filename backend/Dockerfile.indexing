@@ -1,18 +1,22 @@
 FROM python:3.12-slim
 
+RUN echo "deb http://mirror.iranserver.com/debian trixie main contrib non-free non-free-firmware" > /etc/apt/sources.list
+
 WORKDIR /app
 
-RUN apt-get update && \
-    apt-get install -y curl && \
+RUN apt-get update -o Acquire::Check-Valid-Until=false && \
+    apt-get install -y --no-install-recommends curl && \
     rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 
-RUN pip install --no-cache-dir -r requirements.txt
+RUN  pip install -r requirements.txt \
+    --index-url https://lib.arvancloud.ir/pypi/simple/ \
+    --trusted-host lib.arvancloud.ir \
+    --extra-index-url https://pypi.org/simple/
 
 COPY src/common/ /app/common/
 COPY src/indexing/ /app/indexing/
 
 EXPOSE 8001
-
 CMD ["uvicorn", "indexing.main:app", "--host", "0.0.0.0", "--port", "8001"]
